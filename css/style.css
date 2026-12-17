@@ -1,0 +1,596 @@
+
+/* ========================================
+   Weather Watch - Dashboard Style
+======================================== */
+
+:root {
+    --bg: #0b1120;
+    --panel: #172236;
+    --panel-dark: #101827;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --radius: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic",
+                 Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+/* 헤더 */
+
+header {
+    padding: 24px 32px;
+    background: var(--panel-dark);
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+}
+
+header p {
+    margin: 4px 0 0;
+    color: var(--muted);
+}
+
+/* 메인 레이아웃 */
+
+main {
+    width: min(1400px, 100%);
+    margin: 0 auto;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr)
+                           minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+section {
+    min-width: 0;
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+section h2 {
+    margin: 0 0 20px;
+    font-size: 20px;
+}
+
+section h3 {
+    font-size: 16px;
+    color: var(--muted);
+}
+
+/* 조회 버튼 및 공통 버튼 */
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s,
+                transform 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* 실제 데이터 조회 */
+
+#temperature {
+    font-size: 64px;
+    font-weight: 700;
+    color: #93c5fd;
+    letter-spacing: -2px;
+    line-height: 1.3;
+}
+
+#unit {
+    font-size: 26px;
+    color: var(--muted);
+}
+
+#status-message {
+    margin: 16px 0;
+    padding: 12px 16px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #bfdbfe;
+}
+
+/* 출처 및 시각 정보 */
+
+dl {
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 10px 16px;
+    margin: 20px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+dt {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+a {
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* 상태 표시 */
+
+#freshness,
+#error-code {
+    font-family: Consolas, monospace;
+    font-weight: 600;
+}
+
+#freshness[data-status="fresh"] {
+    color: var(--success);
+}
+
+#freshness[data-status="stale"] {
+    color: var(--warning);
+}
+
+#error-code[data-status="none"] {
+    color: var(--success);
+}
+
+#error-code[data-status]:not([data-status="none"]) {
+    color: var(--danger);
+}
+
+/* 전일 대비 변화 */
+
+#delta {
+    font-size: 42px;
+    font-weight: 700;
+    color: #93c5fd;
+}
+
+#comparison-message {
+    color: var(--muted);
+}
+
+/* 일별 기록 */
+
+#history-section {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+}
+
+#row-count {
+    font-weight: 700;
+    color: #93c5fd;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+th,
+td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: var(--panel-dark);
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+td {
+    overflow-wrap: anywhere;
+}
+
+tbody tr:hover {
+    background: rgba(59, 130, 246, 0.07);
+}
+
+/* 데이터 검증 */
+
+#verification-section {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+#verification-section > h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+}
+
+#verification-section > div {
+    min-width: 0;
+}
+
+pre {
+    margin: 8px 0;
+    padding: 18px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #bfdbfe;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+}
+
+#raw-json,
+#stored-json {
+    min-height: 280px;
+}
+
+#export-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+/* 하단 영역 */
+
+footer {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+
+/* 태블릿 및 모바일 */
+
+@media (max-width: 900px) {
+
+    main {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    #verification-section {
+        grid-template-columns: 1fr;
+    }
+
+    #temperature {
+        font-size: 52px;
+    }
+
+    #history-section table {
+        min-width: 650px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    header {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    main {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    section {
+        padding: 16px;
+    }
+
+    dl {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    dd {
+        margin-bottom: 12px;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    pre {
+        font-size: 12px;
+        padding: 12px;
+    }
+}
+
+
+/* ========================================
+   ALEPH Replay Test UI
+======================================== */
+
+#replay-section {
+    grid-column: 1 / -1;
+}
+
+.replay-description {
+    color: var(--muted);
+}
+
+.replay-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.failure-buttons button {
+    background: #9f3030;
+}
+
+.failure-buttons button:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+#replay-retry-btn {
+    background: #15803d;
+}
+
+#replay-reset-btn {
+    background: #475569;
+}
+
+#replay-status-message {
+    padding: 14px 16px;
+    margin: 20px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-dark);
+}
+
+#replay-status-message[data-status="fresh"] {
+    color: var(--success);
+    border-color: #166534;
+    background: rgba(22, 101, 52, 0.15);
+}
+
+#replay-status-message[data-status="stale"] {
+    color: var(--warning);
+    border-color: #92400e;
+    background: rgba(146, 64, 14, 0.15);
+}
+
+#replay-status-message[data-status="error"] {
+    color: var(--danger);
+    border-color: #991b1b;
+}
+
+.replay-value-box {
+    padding: 20px;
+    background: var(--panel-dark);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.replay-value-box p {
+    margin: 0 0 8px;
+    color: var(--muted);
+}
+
+#replay-value {
+    font-size: 52px;
+    font-weight: 700;
+    color: #93c5fd;
+}
+
+#replay-unit {
+    font-size: 22px;
+    color: var(--muted);
+}
+
+#replay-freshness[data-status="fresh"],
+#error-code[data-status="none"],
+#replay-error-code[data-status="none"] {
+    color: var(--success);
+}
+
+#replay-freshness[data-status="stale"] {
+    color: var(--warning);
+}
+
+#replay-error-code[data-status]:not(
+    [data-status="none"]
+) {
+    color: var(--danger);
+}
+
+.replay-table-wrapper {
+    overflow-x: auto;
+}
+
+#replay-section table {
+    min-width: 750px;
+}
+
+#replay-result-json {
+    max-height: 500px;
+    overflow: auto;
+}
+
+@media (max-width: 600px) {
+
+    .replay-buttons button {
+        flex: 1 1 100%;
+    }
+
+    #replay-value {
+        font-size: 42px;
+    }
+}
+
+
+/* ========================================
+   제출용 실제 공개 기록 영역
+======================================== */
+
+#public-records-section {
+    grid-column: 1 / -1;
+}
+
+#public-records-section .section-description {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+/* 공개 기록 상태 메시지 */
+
+#public-records-status {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    background: #1e293b;
+    border: 1px solid #334155;
+}
+
+#public-records-status[data-status="success"] {
+    background: rgba(34, 197, 94, 0.08);
+    border-color: #166534;
+    color: #4ade80;
+}
+
+#public-records-status[data-status="error"] {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: #991b1b;
+    color: #f87171;
+}
+
+/* 기록 수 및 변화량 요약 */
+
+.public-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.public-summary-item {
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.public-summary-item span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.public-summary-item strong {
+    color: #93c5fd;
+    font-size: 26px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* 공개 기록 테이블 */
+
+.public-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+.public-table-wrapper table {
+    width: 100%;
+    min-width: 720px;
+}
+
+.public-table-wrapper th,
+.public-table-wrapper td {
+    white-space: nowrap;
+}
+
+/* 공개 JSON 확인 링크 */
+
+#public-records-section a {
+    display: inline-block;
+    color: #93c5fd;
+    text-decoration: none;
+    margin-top: 10px;
+}
+
+#public-records-section a:hover {
+    text-decoration: underline;
+}
+
+/* 모바일 화면 대응 */
+
+@media (max-width: 600px) {
+    .public-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .public-summary-item strong {
+        font-size: 22px;
+    }
+}

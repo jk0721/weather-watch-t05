@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Weather Watch</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Weather Watch</h1>
+        <p>외부 데이터 모니터링 대시보드</p>
+    </header>
+
+    <main>
+
+        <!-- 실제 데이터 조회 -->
+        <section id="live-section">
+
+            <h2>실제 데이터 모니터링</h2>
+
+            <p>LIVE MODE · 서울 현재 기온</p>
+
+            <button id="refresh-btn">
+                실제 데이터 조회
+            </button>
+
+            <p id="status-message" role="status">
+                아직 조회된 데이터가 없습니다.
+            </p>
+
+            <h2>
+                <span id="temperature">--</span>
+                <span id="unit">°C</span>
+            </h2>
+
+            <dl>
+                <dt>데이터 출처</dt>
+                <dd id="source-name">--</dd>
+
+                <dt>출처 URL</dt>
+                <dd>
+                    <a id="source-url"
+                       target="_blank"
+                       rel="noopener noreferrer">--</a>
+                </dd>
+
+                <dt>출처 시각</dt>
+                <dd id="source-time">--</dd>
+
+                <dt>조회 시각</dt>
+                <dd id="fetched-at">--</dd>
+
+                <dt>기준 시간대</dt>
+                <dd id="timezone">Asia/Seoul</dd>
+
+                <dt>기록 날짜</dt>
+                <dd id="record-date">--</dd>
+
+                <dt>데이터 상태</dt>
+                <dd id="freshness">--</dd>
+
+                <dt>오류 코드</dt>
+                <dd id="error-code">--</dd>
+            </dl>
+
+        </section>
+
+
+        <!-- 날짜별 변화량 -->
+        <section id="comparison-section">
+
+            <h2>전일 대비 변화량</h2>
+
+            <p id="delta">--</p>
+
+            <p id="comparison-message">
+                비교할 기록이 부족합니다.
+            </p>
+
+        </section>
+
+
+        <!-- 일별 기록 -->
+        <section id="history-section">
+
+            <h2>일별 기록</h2>
+
+            <p>
+                저장된 기록:
+                <span id="row-count">0</span>건
+            </p>
+
+            <table border="1">
+
+                <thead>
+                    <tr>
+                        <th>기록 날짜(KST)</th>
+                        <th>기온</th>
+                        <th>출처</th>
+                        <th>출처 시각</th>
+                        <th>조회 시각</th>
+                    </tr>
+                </thead>
+
+                <tbody id="history-body"></tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- 원본 및 저장 데이터 검증 -->
+        <section id="verification-section">
+
+            <h2>데이터 검증</h2>
+
+            <h3>원본 API 응답</h3>
+
+            <pre id="raw-json">조회된 데이터 없음</pre>
+
+            <h3>IndexedDB 저장 데이터</h3>
+
+            <pre id="stored-json">저장된 데이터 없음</pre>
+
+            <button id="export-btn">
+                실제 기록 JSON 다운로드
+            </button>
+
+        </section>
+
+ 
+<!-- 제출용 실제 공개 기록 -->
+<section id="public-records-section">
+
+    <h2>제출용 실제 기록</h2>
+
+    <p class="section-description">
+        실제 Open-Meteo API에서 수집한 공개 기온 기록입니다.
+        합성 테스트 및 방문자의 조회 기록과 별도로 관리됩니다.
+    </p>
+
+    <div id="public-records-status" role="status">
+        공개 기록을 불러오는 중입니다.
+    </div>
+
+    <div class="public-summary">
+
+        <div class="public-summary-item">
+            <span>실제 기록 수</span>
+            <strong id="public-row-count">--</strong>
+        </div>
+
+        <div class="public-summary-item">
+            <span>전일 대비 변화</span>
+            <strong id="public-delta">--</strong>
+        </div>
+
+    </div>
+
+    <div class="public-table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>기록 날짜 (KST)</th>
+                    <th>기온</th>
+                    <th>단위</th>
+                    <th>출처</th>
+                    <th>출처 시각</th>
+                    <th>조회 시각</th>
+                </tr>
+            </thead>
+
+            <tbody id="public-history-body">
+                <tr>
+                    <td colspan="6">기록을 불러오는 중</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        기준 시간대: Asia/Seoul
+    </p>
+
+    <a href="./data/daily-records.json"
+       target="_blank"
+       rel="noopener noreferrer">
+        실제 저장 기록 JSON 확인
+    </a>
+
+</section>
+
+<!-- ALEPH 합성 데이터 테스트 -->
+
+<section id="replay-section">
+
+    <h2>합성 데이터 테스트</h2>
+
+    <p class="replay-description">
+        ALEPH 공식 fixture를 이용한 테스트입니다.
+        실제 데이터와 별도로 저장됩니다.
+    </p>
+
+    <h3>정상 응답 테스트</h3>
+
+    <div class="replay-buttons">
+
+        <button data-fixture="T04-NORMAL-D1-A">
+            D1-A (100)
+        </button>
+
+        <button data-fixture="T04-NORMAL-D1-B">
+            D1-B (105)
+        </button>
+
+        <button data-fixture="T04-NORMAL-D2">
+            D2 (120)
+        </button>
+
+    </div>
+
+    <h3>장애 응답 테스트</h3>
+
+    <div class="replay-buttons failure-buttons">
+
+        <button data-fixture="T04-TIMEOUT">
+            응답 지연
+        </button>
+
+        <button data-fixture="T04-AUTH-401">
+            접근 거부
+        </button>
+
+        <button data-fixture="T04-RATE-429">
+            호출 제한
+        </button>
+
+        <button data-fixture="T04-OFFLINE">
+            오프라인
+        </button>
+
+        <button data-fixture="T04-SCHEMA-BREAK">
+            응답 형식 변경
+        </button>
+
+    </div>
+
+    <h3>회복 및 초기화</h3>
+
+    <div class="replay-buttons">
+
+        <button id="replay-retry-btn">
+            다시 시도 / 회복
+        </button>
+
+        <button id="replay-reset-btn">
+            테스트 초기화
+        </button>
+
+    </div>
+
+    <div id="replay-status-message" role="status">
+        테스트를 시작해 주세요.
+    </div>
+
+    <div class="replay-value-box">
+
+        <p>마지막 정상값</p>
+
+        <span id="replay-value">--</span>
+
+        <span id="replay-unit">--</span>
+
+    </div>
+
+    <dl>
+
+        <dt>실행 fixture</dt>
+        <dd id="replay-fixture-id">--</dd>
+
+        <dt>합성 시각</dt>
+        <dd id="replay-virtual-now">--</dd>
+
+        <dt>데이터 상태</dt>
+        <dd id="replay-freshness">--</dd>
+
+        <dt>오류 코드</dt>
+        <dd id="replay-error-code">--</dd>
+
+        <dt>출처</dt>
+        <dd id="replay-source">--</dd>
+
+        <dt>출처 시각</dt>
+        <dd id="replay-source-time">--</dd>
+
+        <dt>조회 시각</dt>
+        <dd id="replay-fetched-at">--</dd>
+
+        <dt>기록 날짜</dt>
+        <dd id="replay-record-date">--</dd>
+
+        <dt>기준 시간대</dt>
+        <dd id="replay-timezone">--</dd>
+
+        <dt>일별 기록 수</dt>
+        <dd id="replay-row-count">0</dd>
+
+        <dt>전일 대비 변화</dt>
+        <dd id="replay-delta">--</dd>
+
+        <dt>재시도 대기 안내</dt>
+        <dd id="replay-retry-after">--</dd>
+
+    </dl>
+
+    <h3>합성 일별 기록</h3>
+
+    <div class="replay-table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>기록 ID</th>
+                    <th>기록 날짜</th>
+                    <th>값</th>
+                    <th>단위</th>
+                    <th>최초 조회 시각</th>
+                    <th>최종 조회 시각</th>
+                </tr>
+            </thead>
+
+            <tbody id="replay-history-body">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <h3>합성 테스트 결과 JSON</h3>
+
+    <pre id="replay-result-json">{}</pre>
+
+</section>
+       
+    </main>
+
+    <footer>
+        <p>Weather Watch | ALEPH T04</p>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
