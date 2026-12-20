@@ -9,6 +9,8 @@ import { ReplayAdapter } from "./replay-adapter.js";
 
 import { PublicRecords } from "./public-records.js";
 
+import { exportLiveCSV } from "./csv-export.js";
+
 // HTML 요소 가져오기
 const $ = (id) => document.getElementById(id);
 
@@ -278,6 +280,18 @@ $("export-btn").addEventListener(
     }
 );
 
+// T05: 실제 기록 CSV 다운로드 버튼 이벤트
+$("csv-export-btn").addEventListener(
+    "click",
+    async () => {
+        try {
+            await exportLiveCSV();
+        } catch (error) {
+            console.error(error);
+            alert("CSV 다운로드에 실패했습니다.");
+        }
+    }
+);
 
 // 9. 페이지 실행 시 기존 기록 불러오기
 async function initialize() {
