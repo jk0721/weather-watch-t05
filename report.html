@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T05 AI 인수인계 검증 보고서</title>
+    <style>
+        body {
+            font-family: "Malgun Gothic", sans-serif;
+            background: #f4f6f9;
+            color: #243047;
+            margin: 0;
+            padding: 30px 16px;
+            line-height: 1.8;
+        }
+        main {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px #00000010;
+        }
+        h1 {
+            font-size: 26px;
+            border-bottom: 2px solid #243047;
+            padding-bottom: 16px;
+        }
+        pre {
+            font-family: inherit;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 15px;
+        }
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>T05 AI 인수인계 검증 보고서</h1>
+        <p>Weather Watch · CSV 다운로드 기능 개선</p>
+        <p>
+            <a href="./index.html">Weather Watch 실행</a>
+            |
+            <a href="./evidence/blind-report.md">보고서 원본</a>
+        </p>
+        <pre id="report">보고서를 불러오는 중입니다.</pre>
+    </main>
+
+    <script>
+        fetch("./evidence/blind-report.md")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("보고서 조회 실패");
+                }
+                return response.text();
+            })
+            .then(content => {
+                document.getElementById("report").textContent = content;
+            })
+            .catch(() => {
+                document.getElementById("report").textContent =
+                    "보고서를 불러오지 못했습니다. 보고서 원본 링크를 확인해 주세요.";
+            });
+    </script>
+</body>
+</html>
