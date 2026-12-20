@@ -33,8 +33,25 @@ function buildCSV(records) {
         (a, b) => a.record_date.localeCompare(b.record_date)
     );
 
+    let previousReading = null;
+
     for (const record of sortedRecords) {
         const reading = record.reading;
+        let deltaValue = "";
+
+        if (
+            previousReading &&
+            previousReading.unit === reading.unit &&
+            Number.isFinite(Number(previousReading.normalized_value)) &&
+            Number.isFinite(Number(reading.normalized_value))
+        ) {
+            deltaValue = Number(
+                (
+                    Number(reading.normalized_value) -
+                    Number(previousReading.normalized_value)
+                ).toFixed(10)
+            );
+        }
 
         rows.push([
             reading.record_date,
@@ -44,10 +61,10 @@ function buildCSV(records) {
             formatKSTTime(reading.source_time),
             formatKSTTime(reading.fetched_at),
             reading.record_timezone,
-
-            // TODO(AI B): 전일 대비 변화량 계산
-            ""
+            deltaValue
         ]);
+
+        previousReading = reading;
     }
 
     return rows
@@ -62,13 +79,18 @@ export async function exportLiveCSV() {
     const records =
         await WeatherStorage.getAllReadings("live");
 
-    // TODO(AI B): 기록이 없으면 안내 후 다운로드 중단
+    // 기록이 없으면 안내 후 다운로드 중단
+    if (!records || records.length === 0) {
+        alert("저장된 실제 기록이 없습니다.");
+        return;
+    }
 
     const csv = buildCSV(records);
 
-    // TODO(AI B): UTF-8 BOM 적용
+    // UTF-8 BOM 적용
+    const BOM = "\uFEFF";
     const blob = new Blob(
-        [csv],
+        [BOM, csv],
         { type: "text/csv;charset=utf-8" }
     );
 
